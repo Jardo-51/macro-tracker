@@ -4,10 +4,11 @@
 # apart.
 #
 # The e2e setup couples two things that nothing else keeps together: the
-# browsers come from `playwright-driver.browsers` (see the `playwright` shell in
-# flake.nix), which pins one set of browser revisions, and the npm package that
-# drives them is pinned by hand to match. A routine `pnpm update -L`, or a bump
-# of the nixpkgs branch in flake.lock, moves one side and not the other.
+# browsers come from `playwright-driver` of the `nixpkgs-playwright` input (see
+# the `playwright` shell in flake.nix), which pins one set of browser revisions,
+# and the npm package that drives them is pinned by hand to match. A routine
+# `pnpm update -L`, or moving that input to another nixpkgs revision, moves one
+# side and not the other.
 #
 # The symptom is a launch failing with "Executable doesn't exist", which names
 # neither the pin nor the flake and sends people to `playwright install` —
@@ -32,12 +33,12 @@ fi
 installed=$(node -p "require('./node_modules/@playwright/test/package.json').version")
 spec=$(node -p "require('./package.json').devDependencies['@playwright/test']")
 
-# Read through the flake's own locked input rather than a branch name, so this
-# cannot disagree with the browsers the shell would actually hand out. Pinning
-# the branch here instead (`github:NixOS/nixpkgs/nixos-26.05#…`) would keep
-# reporting success after flake.lock moved somewhere else.
+# Read through the flake's own locked input rather than a revision repeated
+# here, so this cannot disagree with the browsers the shell would actually hand
+# out. A copy of the revision here would keep reporting success after the
+# flake's pin moved somewhere else.
 driver=$(nix eval --raw --impure --expr \
-  '(builtins.getFlake (toString ./.)).inputs.nixpkgs.legacyPackages.${builtins.currentSystem}.playwright-driver.version')
+  '(builtins.getFlake (toString ./.)).inputs.nixpkgs-playwright.legacyPackages.${builtins.currentSystem}.playwright-driver.version')
 
 failed=false
 
@@ -47,8 +48,8 @@ failed=false
 # else's machine rather than on the commit that caused it.
 #
 # Matched against a full semver rather than "starts with a digit": the latter
-# rejects `^1.59.1` and `~1.59.1` but passes `1.59.x`, `1.x` and
-# `1.59.1 || 2.0.0`, which are ranges too and can resolve past the pinned
+# rejects `^1.64.1` and `~1.64.1` but passes `1.64.x`, `1.x` and
+# `1.64.1 || 2.0.0`, which are ranges too and can resolve past the pinned
 # browsers on a fresh clone just the same.
 #
 # Prerelease and build metadata are separate optional groups, in that order:

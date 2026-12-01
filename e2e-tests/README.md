@@ -14,7 +14,8 @@ instead, via the `playwright` shell in `flake.nix`:
 nix develop .#playwright -c pnpm test:e2e
 ```
 
-That shell exports `PLAYWRIGHT_BROWSERS_PATH` (at `playwright-driver.browsers`)
+That shell exports `PLAYWRIGHT_BROWSERS_PATH` (at the browsers of
+`playwright-driver` from the pinned `nixpkgs-playwright` input)
 and `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS`. Outside it, a run fails with
 *"Executable doesn't exist"* — unless you have run `playwright install`
 yourself, which is fine too, but then CI and your machine are driving different
@@ -50,8 +51,8 @@ E2E_PORT=4273 nix develop .#playwright -c pnpm test:e2e
 
 ### Keeping the versions in step
 
-`playwright-driver.browsers` pins one set of browser revisions and
-`@playwright/test` in `package.json` is pinned exactly (no caret) to match.
+The `nixpkgs-playwright` input in `flake.nix` is pinned to one nixpkgs
+revision, which pins one set of browser revisions, and `@playwright/test` in `package.json` is pinned exactly (no caret) to match.
 Nothing in the package manager knows about that coupling, so
 `scripts/check-playwright-pin.sh` is the guard for it — its header explains the
 failure mode it exists to catch, and it rejects both a drifted version and a
@@ -63,7 +64,8 @@ pnpm check:playwright-pin
 
 CI runs it in `e2e-tests.yml` **before** the suite, so the diagnosis arrives
 ahead of the failure it explains. To bump the two sides together deliberately,
-move the npm side to whatever the check reports:
+point `nixpkgs-playwright` at a nixpkgs revision with the wanted
+`playwright-driver`, then move the npm side to whatever the check reports:
 
 ```sh
 pnpm add -D @playwright/test@<version the check printed>
