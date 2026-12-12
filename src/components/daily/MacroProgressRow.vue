@@ -6,11 +6,18 @@
     </span>
   </div>
   <v-progress-linear
-    :model-value="Math.min(100, percent)"
     :color="color"
     height="12"
+    :model-value="Math.min(100, percent)"
     rounded
-  />
+  >
+    <span
+      v-if="pace !== undefined"
+      aria-hidden="true"
+      class="pace-marker"
+      :style="{ left: `clamp(2px, ${pace}%, 100% - 2px)` }"
+    />
+  </v-progress-linear>
 </template>
 
 <script lang="ts" setup>
@@ -21,5 +28,18 @@
     unit: string
     color: string
     percent: number
+    pace?: number
   }>()
 </script>
+
+<style scoped>
+  .pace-marker {
+    position: absolute;
+    inset-block: 0;
+    width: 2px;
+    transform: translateX(-50%);
+    background: rgb(var(--v-theme-on-surface));
+    box-shadow: 0 0 0 1px rgb(var(--v-theme-surface));
+    pointer-events: none;
+  }
+</style>
