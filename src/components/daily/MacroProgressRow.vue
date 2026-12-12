@@ -13,9 +13,8 @@
   >
     <span
       v-if="pace !== undefined"
-      :aria-label="`${Math.round(pace)}% of day elapsed`"
+      aria-hidden="true"
       class="pace-marker"
-      role="img"
       :style="{ left: `clamp(2px, ${pace}%, 100% - 2px)` }"
     />
   </v-progress-linear>

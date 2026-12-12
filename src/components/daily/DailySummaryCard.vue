@@ -2,6 +2,9 @@
   <v-card>
     <v-card-title>
       <span>Daily Progress</span>
+      <span v-if="pace !== undefined" class="pace-description">
+        {{ Math.round(pace) }}% of day elapsed
+      </span>
     </v-card-title>
     <v-card-text>
       <div
@@ -66,3 +69,14 @@
     breakdownDialog.value = true
   }
 </script>
+
+<style scoped>
+  .pace-description {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
