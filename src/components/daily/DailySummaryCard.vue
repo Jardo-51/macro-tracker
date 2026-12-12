@@ -13,40 +13,55 @@
         @click="openBreakdown(macro)"
       >
         <MacroProgressRow
-          :label="macro.label"
-          :value="store.dailyTotals[macro.key]"
-          :goal="store.goals[macro.key]"
-          :unit="macro.unit"
           :color="macro.color"
+          :goal="store.goals[macro.key]"
+          :label="macro.label"
+          :pace="pace"
           :percent="store.progressPercentages[macro.key]"
+          :unit="macro.unit"
+          :value="store.dailyTotals[macro.key]"
         />
       </div>
     </v-card-text>
     <MacroBreakdownDialog
       v-model="breakdownDialog"
+      :macro-color="selectedMacro.color"
       :macro-key="selectedMacro.key"
       :macro-label="selectedMacro.label"
-      :macro-color="selectedMacro.color"
       :macro-unit="selectedMacro.unit"
     />
   </v-card>
 </template>
 
 <script lang="ts" setup>
-  import { ref } from 'vue'
+  import { computed, onUnmounted, ref } from 'vue'
+  import { useAppStore } from '@/stores/app'
   import { useDailyLogStore } from '@/stores/dailyLog'
-  import { macroDisplays, type MacroDisplay } from '@/utils/macroDisplay'
+  import { toLocalDateStr } from '@/utils/date'
+  import { type MacroDisplay, macroDisplays } from '@/utils/macroDisplay'
+  import { pacePercent } from '@/utils/pace'
   import MacroBreakdownDialog from './MacroBreakdownDialog.vue'
   import MacroProgressRow from './MacroProgressRow.vue'
 
   const store = useDailyLogStore()
+
+  const app = useAppStore()
+  const now = ref(new Date())
+  const timer = window.setInterval(() => {
+    now.value = new Date()
+  }, 30_000)
+  onUnmounted(() => window.clearInterval(timer))
+
+  const pace = computed(() => store.currentDate === toLocalDateStr(now.value)
+    ? pacePercent(now.value, app.pace.start, app.pace.end)
+    : undefined)
 
   const macros = macroDisplays
 
   const breakdownDialog = ref(false)
   const selectedMacro = ref(macros[0]!)
 
-  function openBreakdown(macro: MacroDisplay) {
+  function openBreakdown (macro: MacroDisplay) {
     selectedMacro.value = macro
     breakdownDialog.value = true
   }
